@@ -1,0 +1,155 @@
+<section
+  id="review-slider"
+  class="review-wrapper"
+  style="
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="container">
+    <h2 class="heading">{{ section.settings.heading }}</h2>
+
+    <div class="swiper reviewSwiper">
+      <div class="swiper-wrapper">
+        {% for block in section.blocks %}
+          <div class="swiper-slide">
+            <div class="review-card">
+              {% if block.settings.image != blank %}
+                <div class="review-img">
+                  {{
+                    block.settings.image
+                    | image_url: width: 2000
+                    | image_tag: widths: '375, 550, 750, 1100, 1500, 1780, 2000', sizes: '100vw'
+                  }}
+                </div>
+              {% endif %}
+              {% if block.settings.description != blank %}
+                <p class="review-desc">{{ block.settings.description }}</p>
+              {% endif %}
+              <div class="review-meta">
+                <p class="review-name">
+                  {{ block.settings.name }}
+                </p>
+                <p class="review-date">{{ block.settings.date }}</p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </div>
+</section>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.reviewSwiper) {
+      window.reviewSwiper.destroy(true, true);
+    }
+
+    window.reviewSwiper = new Swiper('.reviewSwiper', {
+      loop: true,
+      slidesPerView: {{ section.settings.mobile_slides }} + 0.2,
+      spaceBetween: 20,
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+      },
+      breakpoints: {
+        576: { slidesPerView: {{ section.settings.tablet_slides }} + 0.5 },
+        1024: { slidesPerView: {{ section.settings.desktop_slides }} + 0.5 },
+      },
+    });
+  });
+</script>
+
+<style>
+    .review-wrapper { background: #f8fafc; }
+    .container { max-width: 1200px; margin: auto; text-align: center; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 40px; color: #0f172a; }
+    .review-card { background: #ffffff; border-radius: 16px; padding: 24px; height: 100%; display:flex; flex-direction:column; justify-content:space-between; }
+    .review-img { width: 100%; height: auto; margin: 0 auto 20px; overflow: hidden; border: 4px solid rgba(0, 200, 180, 0.2); }
+    .review-img img { width: 100%; height: 100%; object-fit: cover; }
+    .review-desc { font-size: 16px; line-height: 1.6; color:#334155; margin-bottom: 20px; }
+    .review-name { font-weight: 600; font-size: 18px; color: #0f172a; margin: 0; line-height: normal; }
+    .review-date { font-size: 14px; color:#64748b; margin: 0; line-height: normal;}
+    .swiper-button-prev, .swiper-button-next { color:#0f172a; }
+    .review-meta { display: flex; align-items: center; gap: 10px; }
+    .swiper-button-next:after, .swiper-button-prev:after {
+      font-size: 20px;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Review Slider",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "10+ Million Happy Users" },
+
+    {
+      "type": "range",
+      "id": "mobile_slides",
+      "label": "Slides on Mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "tablet_slides",
+      "label": "Slides on Tablet",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "desktop_slides",
+      "label": "Slides on Desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Spacing (px)",
+      "min": 10,
+      "max": 200,
+      "step": 5,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Spacing (px)",
+      "min": 10,
+      "max": 200,
+      "step": 5,
+      "default": 60
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Reviewer Image" },
+        { "type": "text", "id": "description", "label": "Review Text" },
+        { "type": "text", "id": "name", "label": "Reviewer Name" },
+        { "type": "text", "id": "date", "label": "Review Date" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [{ "name": "Custom Review Slider" }]
+}
+{% endschema %}
